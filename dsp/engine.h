@@ -73,5 +73,8 @@ void eng_render(int32_t *lr, uint32_t n, float gain);
 /* for the screen: the last step played (-1 none), when (ms since start, the engine's clock), and whether a
  * kick fell on it; eng_hit_step: the last step where the chords hit (accent 1, soft 2) */
 int eng_last_step(uint32_t *at_ms, int *kick);
+/* the sequencer's transport: on, the 16th-note steps run with nothing playing; the count of steps started so far */
+void eng_transport(int on);
+uint32_t eng_step_count(void);
 int eng_last_hit(uint32_t *at_ms);
 float eng_level(void);                 /* output level, 0..1, smoothed */

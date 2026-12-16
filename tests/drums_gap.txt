@@ -1,0 +1,20 @@
+# a rhythm and drums with a loop that has a gap: the same key again records a stop; the drums keep going through the gap
+wait 600
+turn ALGO 8
+turn K4 40
+wait 30
+tap SEQ
+wait 30
+tap PLAY
+wait 30
+key 3 down
+wait 200
+key 3 up
+wait 200
+key 3 down
+wait 20
+key 3 up
+wait 30
+wav gap.wav
+wait 6000
+wavstop

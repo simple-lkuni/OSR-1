@@ -1,0 +1,33 @@
+# SEQ loop, rhythm OFF: a key is recorded on the 16th nearest to it, and its release records a stop
+wait 600
+tap SEQ
+wait 30
+expect page 7
+expect loop 0
+tap PLAY
+wait 30
+expect loop 1
+expect seqn 0
+key 3 down
+wait 200
+expect active 1
+key 3 up
+wait 30
+expect active 0
+expect seqn 2
+# a tap (shorter than a 16th) still sounds for one 16th; a gap first, so it lands on its own 16th
+wait 600
+key 5 down
+key 5 up
+wait 30
+expect seqn 4
+# the 4-bar loop is 8.1 s at 118 BPM; in the 9 s after, the two chords sound 3 times in all (the count depends on the lap's phase)
+wait 9000
+expect seqplays 3
+tap PLAY
+wait 30
+expect loop 0
+expect active 0
+tap SEQ
+wait 30
+expect page 0

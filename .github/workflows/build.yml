@@ -31,7 +31,10 @@ jobs:
       - name: Host simulator tests
         run: |
           python3 fm1-base/tools/build.py . --host
-          build/host/blop_host tests/basic.txt build/host
+          for t in basic loop bank target queue clear; do
+            echo "== tests/$t.txt"
+            build/host/blop_host "tests/$t.txt" build/host
+          done
 
       - name: JieLi toolchain
         run: fm1-base/tools/get_toolchain.sh "$HOME/.jieli"

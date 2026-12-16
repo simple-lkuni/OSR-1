@@ -37,7 +37,7 @@ static float *const ap_buf[4] = {ap_buf0, ap_buf1, ap_buf2, ap_buf3};
 
 /* ------------------------------------------------------------------ command queue (main loop -> render) --- */
 enum { CMD_SOUND, CMD_RHYTHM, CMD_CHORD, CMD_STOP, CMD_PARAMS, CMD_FX, CMD_GROOVE, CMD_DRUMS, CMD_BASS, CMD_MUFFLE,
-       CMD_BLIP, CMD_PANIC, CMD_SYNC };
+       CMD_BLIP, CMD_PANIC, CMD_SYNC, CMD_TRANSPORT };
 typedef struct {
     uint8_t t;
     union {
@@ -52,6 +52,7 @@ typedef struct {
         struct { drums_t d; float k, h, r; } d;
         struct { uint8_t sound, motif; float level, cut; } b;
         struct { int step; uint32_t at_ms; } y;   /* step: -1 = the clock is gone */
+        struct { uint8_t on; } tr;                /* the sequencer's transport: the steps run on their own */
     } u;
 } cmd_t;
 #define QN 16u
@@ -99,6 +100,8 @@ static struct {
     int step;
     float step_left;
     uint8_t clocked;                    /* an outside MIDI clock leads: the steps keep counting even with nothing playing */
+    uint8_t transport;                  /* the sequencer runs the steps with nothing playing */
+    volatile uint32_t step_ctr;         /* steps started so far (read by the main loop for the sequencer) */
     /* envelope */
     float e, vel, atk_s, rel_s;
     int stage;
@@ -177,6 +180,8 @@ void eng_chord(const float notes[4], float bass, float glide_s)
 void eng_stop(void) { cmd_t c; c.t = CMD_STOP; push(&c); }
 void eng_sync(int step, uint32_t at_ms) { cmd_t c; c.t = CMD_SYNC; c.u.y.step = step; c.u.y.at_ms = at_ms; push(&c); }
 void eng_panic(void) { cmd_t c; c.t = CMD_PANIC; push(&c); }
+void eng_transport(int on) { cmd_t c; c.t = CMD_TRANSPORT; c.u.tr.on = (uint8_t)(on != 0); push(&c); }
+uint32_t eng_step_count(void) { return E.step_ctr; }
 void eng_params(float bpm, float cut_hz, float q, float side, int drums_on)
 {
     cmd_t c;
@@ -373,7 +378,10 @@ static void start_transport(void)
 }
 
 /* the transport runs while chords play a rhythm (with the drums), or the bass a motif */
-static int need_run(void) { return E.active && (!E.rh.hold || E.bmotif >= MOTIF_CONTRE); }   /* rhythm OFF: no drums */
+static int need_run(void)
+{
+    return E.transport || (E.active && (!E.rh.hold || E.bmotif >= MOTIF_CONTRE));   /* rhythm OFF: no drums */
+}
 static void check_run(void)
 {
     if (need_run()) { if (!E.running) start_transport(); }
@@ -400,7 +408,7 @@ static void on_step(void)
 {
     int i = E.step, kick = 0;
     float sl = step_len(i);
-    if (E.drums_on && E.active && !E.rh.hold) {      /* the drums play with a rhythm only */
+    if (E.drums_on && (E.active || E.transport) && !E.rh.hold) {   /* the drums play with a rhythm: while a chord plays, or the loop runs */
         if (E.dr.k[i] > 0.0f) {
             E.k_tail = E.k_last; E.k_ph = 0.0f; E.k_amp = 1.0f; E.k_pitch = 1.0f;
             E.k_gain = E.dr.k[i] * E.dk;
@@ -440,6 +448,7 @@ static void on_step(void)
     E.last_step = i;
     E.last_step_ms = now_ms();
     E.last_kick = kick;
+    E.step_ctr++;
     if (!need_run())
         E.running = 0;
 }
@@ -517,6 +526,7 @@ static void run_commands(void)
             check_run();
             break;
         }
+        case CMD_TRANSPORT: E.transport = c->u.tr.on; check_run(); break;
         case CMD_PANIC: E.active = 0; E.running = 0; E.e = 0.0f; E.stage = 0; midi_chord_off(); midi_bass_off(); break;
         case CMD_SYNC: {    /* a beat of the outside clock: step (even) began at_ms (plat_ms) */
             int st = c->u.y.step;
@@ -559,6 +569,8 @@ void eng_init(void)
     E.rh.hold = 1;
     E.fade_len = 0.004f * SR;
     E.last_step = -1;
+    E.transport = 0;
+    E.step_ctr = 0;
     E.gatem = 1.0f;
     for (i = 0; i < 4; i++) E.mv[i] = MIDI_NONE;
     E.mb = MIDI_NONE;

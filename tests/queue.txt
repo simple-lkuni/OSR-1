@@ -1,0 +1,37 @@
+# record loop 2 (SEQ + black key 2, PLAY, chords), then queue loop 1 with PLAY + black key 1: NEXT until its bar line
+wait 600
+tap SEQ
+wait 30
+tap PLAY
+wait 30
+key 3 down
+wait 300
+key 3 up
+wait 30
+tap PLAY
+wait 30
+press SEQ
+key b1 down
+wait 20
+key b1 up
+release SEQ
+wait 30
+tap PLAY
+wait 30
+key 9 down
+wait 300
+key 9 up
+wait 30
+expect bank 1
+expect next -1
+press PLAY
+key b0 down
+wait 20
+key b0 up
+release PLAY
+wait 30
+expect next 0
+expect bank 1
+wait 2500
+expect next -1
+expect bank 0

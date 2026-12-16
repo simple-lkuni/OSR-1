@@ -26,7 +26,7 @@ Une seule fonction par commande, sans touche shift.
 | (rappuyer sur une page) | Retour à la page principale |
 | HOME | Retour à la page principale. Tenu : l'aide |
 | SAVE | Recul : la bestiole dans son bocal, la musique entendue depuis l'extérieur |
-| ARP / SEQ / PLAY / REC | La lampe / une pirouette / l'image seule, sans infos / nourrir |
+| ARP / SEQ / PLAY / REC | La lampe / la boucle (page LOOP, voir plus bas) / boucle lecture/arrêt (HOME + PLAY : l'image seule) / nourrir |
 | OCT- / OCT+ | Octave |
 | HOME + REC (tenir 3 s) | Retour aux réglages du premier démarrage (compte à rebours ; lâcher avant = rien) |
 
@@ -39,6 +39,23 @@ rythme, se fait écraser par le sidechain, chaque kick envoie une onde. L'eau ch
 Cutoff = eau claire ou sombre, reverb = points lumineux, delay = échos. Elle dort quand rien ne joue.
 
 Les réglages se sauvent tout seuls 4 secondes après le dernier changement, quand aucun accord ne joue.
+
+## Boucle (SEQ)
+
+Appuyer sur SEQ ouvre la page LOOP. PLAY lance ou arrête la boucle, depuis n'importe quelle page. Quand elle tourne, elle enregistre les accords joués, calés sur la double-croche la plus proche (overdub : ce qui est déjà là reste, les nouveaux accords s'ajoutent). La boucle fait 4, 8 ou 16 mesures (SELECT ou K3). K1 : boucle on/off. K2 : effacer. K4 : enregistrement on/off. Elle suit le tempo, le swing et l'horloge MIDI. Elle est gardée en mémoire vive : elle disparaît à l'extinction.
+
+## Boucles (LOOP)
+
+Huit boucles de 4, 8 ou 16 mesures. SEQ (appui court) ouvre la page LOOP.
+
+- SEQ maintenu + touche noire 1 à 8 : choisit la boucle à enregistrer et arrête la lecture. PLAY la lance : elle est vide, donc silencieuse, jusqu'à ce que des accords y soient joués (overdub).
+- PLAY (appui court) : lance ou arrête la lecture.
+- PLAY maintenu + touche noire 1 à 8 : joue cette boucle. À l'arrêt, elle démarre tout de suite ; en lecture, elle prend le relais à la prochaine mesure. En attendant, l'écran affiche NEXT et la touche clignote. Chaque choix s'ajoute au morceau (8 au maximum).
+- PLAY maintenu + touche noire 9 : efface le morceau. La lecture continue.
+- SAVE maintenu + touche noire 1 à 8 : copie la boucle à enregistrer dans cet emplacement.
+- Avec un rythme et les batteries, les batteries continuent pendant toute la boucle, même quand aucun accord ne joue.
+- À l'arrêt, SEQ maintenu + touche noire 1 à 8 : un appui court choisit la boucle ; maintenu 400 ms, l'écran demande « CLEAR BANK ? » ; maintenu 900 ms, la boucle est effacée. Relâcher avant 900 ms annule.
+- Les touches noires 10 et 11 ne servent à rien ici. Tout reste en mémoire vive : à l'extinction, c'est perdu.
 
 ## MIDI vers Ableton
 

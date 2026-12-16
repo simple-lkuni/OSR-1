@@ -1,0 +1,49 @@
+# SEQ + black key 2 picks loop 2 and stops playback; PLAY starts it, empty and silent, and chords go into it
+wait 600
+tap SEQ
+wait 30
+tap PLAY
+wait 30
+key 3 down
+wait 300
+key 3 up
+wait 30
+expect seqn 2
+expect target 0
+press SEQ
+key b1 down
+wait 20
+key b1 up
+release SEQ
+wait 30
+expect target 1
+expect loop 0
+expect bank 1
+expect seqn 0
+expect page 7
+# PLAY starts the empty loop: nothing sounds until a chord goes in
+tap PLAY
+wait 30
+expect loop 1
+expect seqn 0
+expect active 0
+key 9 down
+wait 300
+key 9 up
+wait 30
+expect seqn 2
+expect bank 1
+# back to loop 1: SEQ + black key 1 stops; PLAY plays it again
+press SEQ
+key b0 down
+wait 20
+key b0 up
+release SEQ
+wait 30
+expect target 0
+expect loop 0
+expect seqn 2
+expect page 7
+tap SEQ
+wait 30
+expect page 0
